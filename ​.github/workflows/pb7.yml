@@ -1,0 +1,24 @@
+name: Generer PB7
+on:
+  workflow_dispatch:
+    inputs:
+      species:
+        description: "Numero Pokedex (ex: 370)"
+        required: true
+        default: "370"
+      level:
+        description: "Niveau (ex: 3)"
+        required: true
+        default: "3"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preparer le fichier test
+        run: |
+          echo "species=${{ inputs.species }} level=${{ inputs.level }}" > pokemon_info.txt
+      - name: Publier le fichier
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-pb7
+          path: pokemon_info.txt
