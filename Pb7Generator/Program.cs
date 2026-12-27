@@ -43,7 +43,7 @@ var dir = Path.GetDirectoryName(outputPath);
 if (!string.IsNullOrEmpty(dir))
     Directory.CreateDirectory(dir);
 
-byte[] bytes = pk.Data;
+byte[] bytes = pk.Data.ToArray();
 File.WriteAllBytes(outputPath, bytes);
 Console.WriteLine($"Écrit : {outputPath} ({bytes.Length} octets)");
 return 0;
