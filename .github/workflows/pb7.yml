@@ -3,22 +3,28 @@ on:
   workflow_dispatch:
     inputs:
       species:
-        description: "Numero Pokedex (ex: 370)"
+        description: "Numéro national (ex: 25 = Pikachu)"
         required: true
-        default: "370"
+        default: "25"
       level:
-        description: "Niveau (ex: 3)"
+        description: "Niveau (1 à 100)"
         required: true
-        default: "3"
+        default: "50"
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Preparer le fichier test
-        run: |
-          echo "species=${{ inputs.species }} level=${{ inputs.level }}" > pokemon_info.txt
-      - name: Publier le fichier
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Build Pb7Generator
+        run: dotnet build Pb7Generator/Pb7Generator.csproj -c Release
+      - name: Generate PB7
+        run: dotnet run --project Pb7Generator/Pb7Generator.csproj -c Release --no-build -- "${{ inputs.species }}" "${{ inputs.level }}" "out/pokemon_${{ inputs.species }}_lv${{ inputs.level }}.pb7"
+      - uses: actions/upload-artifact@v4
         with:
           name: pokemon-pb7
-          path: pokemon_info.txt
+          path: out/*.pb7
