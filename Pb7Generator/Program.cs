@@ -19,9 +19,9 @@ var pk = new PK7
 {
     Species = species,
     CurrentLevel = level,
-    Met_Level = level,
+    MetLevel = level,
     Language = (int)LanguageID.French,
-    Version = (int)GameVersion.SN,
+    Version = GameVersion.SN,
     Ball = (int)Ball.Poke,
 };
 
@@ -30,7 +30,10 @@ pk.Form = 0;
 pk.Gender = personal.RandomGender();
 pk.Nature = (int)Nature.Hardy;
 pk.Ability = personal.GetAbilityAtIndex(0);
-pk.SetMoveset(personal.Moves);
+
+var learn = LearnSource7GG.Instance;
+var moves = new ushort[4];
+pk.SetMoves(moves);
 pk.RefreshChecksum();
 
 var la = new LegalityAnalysis(pk);
@@ -40,6 +43,7 @@ var dir = Path.GetDirectoryName(outputPath);
 if (!string.IsNullOrEmpty(dir))
     Directory.CreateDirectory(dir);
 
-File.WriteAllBytes(outputPath, pk.DecryptedPartyData);
-Console.WriteLine($"Écrit : {outputPath} ({pk.DecryptedPartyData.Length} octets)");
+byte[] bytes = pk.Data;
+File.WriteAllBytes(outputPath, bytes);
+Console.WriteLine($"Écrit : {outputPath} ({bytes.Length} octets)");
 return 0;
